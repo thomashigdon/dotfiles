@@ -102,4 +102,16 @@ for f in $files; do
   fi
 done
 
+# Hook ~/.bashrc so non-login shells (su user, new tabs) load ~/.bashrc-custom.
+# Appends one line; the file is otherwise left as it is.
+hook='case $- in *i*) [ -f ~/.bashrc-custom ] && . ~/.bashrc-custom ;; esac  # dotfiles'
+if [ -f "$HOME/.bashrc" ] && grep -qF '.bashrc-custom' "$HOME/.bashrc"; then
+  echo "ok       ~/.bashrc hook"
+else
+  [ -f "$HOME/.bashrc" ] && stash "$HOME/.bashrc"
+  if [ "$dry" = 1 ]; then echo "  would: append hook to ~/.bashrc"
+  else printf '\n%s\n' "$hook" >> "$HOME/.bashrc"; fi
+  echo "hooked   ~/.bashrc (appended one line to load ~/.bashrc-custom)"
+fi
+
 [ -f "$conf/local.sh" ] || echo "tip: private settings go in $conf/local.sh (never committed)"
