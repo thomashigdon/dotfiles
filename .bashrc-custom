@@ -1,5 +1,4 @@
 
-if [ -n "$TMUX" ]; then echo in tmux; fi
 
 # Environment
 export EDITOR="nvim"

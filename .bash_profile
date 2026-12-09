@@ -12,7 +12,10 @@ fi
 export PATH=$PATH:$HOME/bin
 
 shopt -s checkwinsize
-set -o vi
+# Interactive-only settings below are guarded so non-interactive login
+# shells (cron, desktop session startup, scp) stay quiet.
+case $- in *i*) interactive=1 ;; *) interactive= ;; esac
+[ -n "$interactive" ] && set -o vi
 
 if [[ $OSTYPE == darwin* ]] && command -v brew >/dev/null 2>&1; then
   [[ -s "$(brew --prefix)/etc/autojump.sh" ]] && . "$(brew --prefix)/etc/autojump.sh"
@@ -77,9 +80,11 @@ fi
 
 [ -f $HOME/.bashrc-custom ] && . $HOME/.bashrc-custom
 
-bind '"\e[A": history-search-backward'
-bind '"\e[B": history-search-forward'
-stty -ixon
+if [ -n "$interactive" ]; then
+  bind '"\e[A": history-search-backward'
+  bind '"\e[B": history-search-forward'
+  stty -ixon 2>/dev/null
+fi
 
 # Enable programmable completion features.
 [ -f /etc/bash_completion ] && . /etc/bash_completion
@@ -100,7 +105,7 @@ export HISTTIMEFORMAT="[%F %T] "
 export HISTFILE=~/.bash_eternal_history
 export PROMPT_COMMAND="history -a; history -c; history -r"
 
-command -v powerline-daemon >/dev/null 2>&1 && powerline-daemon -q
+[ -n "$interactive" ] && command -v powerline-daemon >/dev/null 2>&1 && powerline-daemon -q
 
 # Neovim remote helpers (need nvr and tmux)
 nv_num=0
@@ -132,7 +137,7 @@ function rvs {
 [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
 # fzf key bindings (Ctrl-R history, Ctrl-T files, Alt-C cd); must come after `set -o vi`
-if command -v fzf >/dev/null 2>&1; then
+if [ -n "$interactive" ] && command -v fzf >/dev/null 2>&1; then
   eval "$(fzf --bash)"
 fi
 
