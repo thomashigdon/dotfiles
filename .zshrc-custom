@@ -26,14 +26,11 @@ function ns {
 }
 
 # autojump
-if [[ $OSTYPE =~ ^darwin ]]; then
+if [[ $OSTYPE =~ ^darwin ]] && command -v brew >/dev/null; then
   [[ -s `brew --prefix`/etc/autojump.sh ]] && . `brew --prefix`/etc/autojump.sh
 fi
 
-keychain $(for x in sonos github;
-             do echo $HOME/.keys/*$x | awk '{print $NF}';
-           done)
-source $HOME/.keychain/$(hostname)-sh
+[ -f "$HOME/.keychain/$(hostname)-sh" ] && source "$HOME/.keychain/$(hostname)-sh"
 
 export LANG=en_US.utf8
 
@@ -41,7 +38,7 @@ setopt ignoreeof
 
 setopt hist_ignore_all_dups
 
-eval $(dircolors ~/.dircolors)
+command -v dircolors >/dev/null 2>&1 && eval $(dircolors ~/.dircolors)
 
 # Enable Ctrl-x-e to edit command line
 autoload -U edit-command-line
