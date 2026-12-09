@@ -279,6 +279,12 @@ set undodir=~/.vim/.undo//
 set backupdir=~/.vim/.backup//
 set directory=~/.vim/.swp//
 
+" As root, don't leave copies of edited files (e.g. under /etc) behind in
+" undo or backup files. Swap files stay so crash recovery still works.
+if trim(system('id -u')) ==# '0'
+  set noundofile nobackup nowritebackup
+endif
+
 let g:ale_lint_on_enter = 1
 
 " Per-machine overrides, tracked in machines/<name>/vimrc (see install.sh)
