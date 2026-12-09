@@ -1,10 +1,7 @@
-.ssh/authorized_keys
-.ssh/known_hosts
-.ssh/id_*
-.ssh/keys/*
-.ssh/*internal*
-.ssh/*external*
-.ssh/*deployed*
-.ssh/*thigdon*
+# Never track SSH material; ~/.ssh lives outside this repo.
+.ssh/
 .vim/.netrwhist
 *LOCAL*
+# Private, machine-specific settings belong in ~/.config/dotfiles/local.sh
+local.sh
+*.local
