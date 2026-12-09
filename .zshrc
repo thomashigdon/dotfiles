@@ -10,6 +10,14 @@ source $HOME/.zshrc-custom
 
 export PATH=$HOME/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/X11/bin:$PATH
 
+# fzf key bindings (Ctrl-R history, Ctrl-T files, Alt-C cd); after .zshrc-custom's bindkeys
+if command -v fzf >/dev/null 2>&1; then
+  if fzf --zsh >/dev/null 2>&1; then
+    source <(fzf --zsh)
+  elif [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]; then
+    source /usr/share/doc/fzf/examples/key-bindings.zsh
+  fi
+fi
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 

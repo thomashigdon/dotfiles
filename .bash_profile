@@ -138,7 +138,11 @@ function rvs {
 
 # fzf key bindings (Ctrl-R history, Ctrl-T files, Alt-C cd); must come after `set -o vi`
 if [ -n "$interactive" ] && command -v fzf >/dev/null 2>&1; then
-  eval "$(fzf --bash)"
+  if fzf --bash >/dev/null 2>&1; then
+    eval "$(fzf --bash)"                      # fzf 0.48+
+  elif [ -f /usr/share/doc/fzf/examples/key-bindings.bash ]; then
+    . /usr/share/doc/fzf/examples/key-bindings.bash   # older Debian/Ubuntu package
+  fi
 fi
 
 # Per-machine overrides, tracked in machines/<name>/bash (see install.sh)
