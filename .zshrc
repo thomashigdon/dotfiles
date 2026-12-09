@@ -13,5 +13,8 @@ export PATH=$HOME/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/X11/bin:
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
+# Per-machine overrides, tracked in machines/<name>/zsh (see install.sh)
+[ -f "$HOME/.config/dotfiles/machine-dir/zsh" ] && . "$HOME/.config/dotfiles/machine-dir/zsh"
+
 # Private, machine-specific settings (not in this repo)
 [ -f "$HOME/.config/dotfiles/local.sh" ] && . "$HOME/.config/dotfiles/local.sh"

@@ -280,3 +280,8 @@ set backupdir=~/.vim/.backup//
 set directory=~/.vim/.swp//
 
 let g:ale_lint_on_enter = 1
+
+" Per-machine overrides, tracked in machines/<name>/vimrc (see install.sh)
+if filereadable(expand('~/.config/dotfiles/machine-dir/vimrc'))
+  source ~/.config/dotfiles/machine-dir/vimrc
+endif

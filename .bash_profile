@@ -136,5 +136,8 @@ if command -v fzf >/dev/null 2>&1; then
   eval "$(fzf --bash)"
 fi
 
+# Per-machine overrides, tracked in machines/<name>/bash (see install.sh)
+[ -f "$HOME/.config/dotfiles/machine-dir/bash" ] && . "$HOME/.config/dotfiles/machine-dir/bash"
+
 # Private, machine-specific settings (not in this repo)
 [ -f "$HOME/.config/dotfiles/local.sh" ] && . "$HOME/.config/dotfiles/local.sh"
