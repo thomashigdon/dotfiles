@@ -53,3 +53,18 @@ bindkey '^n' down-line-or-search-prefix
 
 
 grep1() { awk -v pattern="${1:?pattern is empty}" 'NR==1 || $0~pattern' "${2:?filename is empty}"; }
+
+# In tmux, name the window after the host while mosh runs, then hand naming
+# back to tmux. Host = the argument before "--", or the last argument.
+mosh() {
+  local host="${@[-1]}" a prev=
+  for a in "$@"; do [ "$a" = "--" ] && { host=$prev; break; }; prev=$a; done
+  host=${host##*@}; host=${host%%.*}
+  if [ -n "$TMUX" ] && [ -n "$host" ]; then
+    tmux rename-window -t "$TMUX_PANE" "$host"
+    command mosh "$@"; local rc=$?
+    tmux set-window-option -t "$TMUX_PANE" automatic-rename on >/dev/null
+    return $rc
+  fi
+  command mosh "$@"
+}
