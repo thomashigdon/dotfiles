@@ -5,7 +5,8 @@
 #   ./install.sh --pull          git pull --ff-only first
 #   ./install.sh --adopt         also replace differing files with links,
 #                                after backing them up
-#   ./install.sh --machine NAME  set this machine's name (default: short hostname)
+#   ./install.sh --machine NAME  name this machine and record it in machines/hosts
+#                                (otherwise detected from that file)
 #   ./install.sh --dry-run       show what would happen
 #
 # Nothing is lost. A file identical to the repo copy is swapped for a link (a
@@ -26,7 +27,7 @@ while [ $# -gt 0 ]; do
     --adopt) adopt=1 ;;
     --dry-run|-n) dry=1 ;;
     --machine) machine="$2"; shift ;;
-    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -41,13 +42,30 @@ fi
 run mkdir -p "$conf"
 
 # Machine name: picks machines/<name>/ for tracked per-machine overrides.
+# machines/hosts maps a hash of each hostname to its name, so a fresh clone
+# finds its name on its own without the public repo showing real hostnames.
+hosthash() {
+  h=$(hostname -s 2>/dev/null || hostname)
+  if command -v sha256sum >/dev/null 2>&1; then printf 'dotfiles:%s' "$h" | sha256sum
+  else printf 'dotfiles:%s' "$h" | shasum -a 256; fi | cut -c1-16
+}
+hosts="$repo/machines/hosts"
+hh=$(hosthash)
 if [ -n "$machine" ]; then
-  [ "$dry" = 1 ] || echo "$machine" > "$conf/machine"
+  if [ "$dry" != 1 ]; then
+    echo "$machine" > "$conf/machine"
+    touch "$hosts"
+    grep -v "^$hh " "$hosts" > "$hosts.tmp" || true
+    echo "$hh $machine" >> "$hosts.tmp" && mv "$hosts.tmp" "$hosts"
+    echo "recorded this host as '$machine' in machines/hosts (commit it)"
+  fi
 elif [ -s "$conf/machine" ]; then
   machine=$(cat "$conf/machine")
+elif [ -f "$hosts" ] && machine=$(awk -v h="$hh" '$1==h {print $2; exit}' "$hosts") && [ -n "$machine" ]; then
+  [ "$dry" = 1 ] || echo "$machine" > "$conf/machine"
 else
   machine=$(hostname -s 2>/dev/null || hostname)
-  echo "machine name not set; using '$machine' (set it with --machine NAME)"
+  echo "unknown host; using '$machine'. Set a generic name with --machine NAME"
   [ "$dry" = 1 ] || echo "$machine" > "$conf/machine"
 fi
 case "$machine" in */*|.*|'') echo "bad machine name: '$machine'" >&2; exit 2 ;; esac

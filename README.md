@@ -7,7 +7,8 @@ public: nothing private goes in it.
 
 ```sh
 git clone https://github.com/thomashigdon/dotfiles ~/dotfiles
-~/dotfiles/install.sh --machine <name>   # first time
+~/dotfiles/install.sh                    # detects the machine from machines/hosts
+~/dotfiles/install.sh --machine <name>   # new machine: name it once, commit machines/hosts
 ~/dotfiles/install.sh --pull             # later: pull and relink
 ```
 
@@ -24,6 +25,8 @@ Each config loads three layers, last one wins:
 2. **Per machine, tracked:** `machines/<name>/` in this repo, loaded through
    `~/.config/dotfiles/machine-dir`. Files: `bash`, `zsh`, `vimrc`,
    `tmux.conf`. Commit these like anything else, so keep them free of secrets.
+   `machines/hosts` maps a hash of each hostname to its name, so a fresh
+   clone detects its machine; `install.sh --machine NAME` adds an entry.
 3. **Private, untracked:** `~/.config/dotfiles/local.sh` (sourced by bash and
    zsh). Tokens, gist IDs, internal hostnames and IPs go here.
 
