@@ -103,7 +103,7 @@ set tags=tags;/
 " mouse scroll wheel stuff (works in screen, yay)
 set mouse=a
 if ! has('nvim-0.1.5')
-  set ttymouse=xterm2
+  silent! set ttymouse=xterm2
 endif
 :map <M-Esc>[62~ <MouseDown>
 :map! <M-Esc>[62~ <MouseDown>
@@ -156,7 +156,7 @@ set tags+=~/.vim/tags/cpp
 runtime ftplugin/man.vim
 
 " Toggle mode allowing x-style pastes in a terminal.
-set pastetoggle=<F2>
+silent! set pastetoggle=<F2>
 
 set encoding=utf-8
 " Have the search results not be at the top or bottom of the screen.
