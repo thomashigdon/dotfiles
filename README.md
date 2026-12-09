@@ -23,12 +23,11 @@ Each config loads three layers, last one wins:
 
 1. **Shared:** the files in this repo.
 2. **Per machine, tracked:** `machines/<name>/` in this repo, loaded through
-   `~/.config/dotfiles/machine-dir`. Files: `bash`, `zsh`, `vimrc`,
+   `~/.config/dotfiles/machine-dir`. Files: `bash`, `vimrc`,
    `tmux.conf`. Commit these like anything else, so keep them free of secrets.
    `machines/hosts` maps a hash of each hostname to its name, so a fresh
    clone detects its machine; `install.sh --machine NAME` adds an entry.
-3. **Private, untracked:** `~/.config/dotfiles/local.sh` (sourced by bash and
-   zsh). Tokens, gist IDs, internal hostnames and IPs go here.
+3. **Private, untracked:** `~/.config/dotfiles/local.sh` (sourced by bash). Tokens, gist IDs, internal hostnames and IPs go here.
 
 Machine names are public, so use generic ones (`mac`, `vps`, `homebox`), not
 real hostnames.

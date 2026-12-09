@@ -18,7 +18,7 @@ set -eu
 
 repo=$(cd "$(dirname "$0")" && pwd)
 conf="$HOME/.config/dotfiles"
-files=".bash_profile .bashrc-custom .bin .dircolors .inputrc .tmux.conf .vimrc .zshrc .zshrc-custom"
+files=".bash_profile .bashrc-custom .bin .dircolors .inputrc .tmux.conf .vimrc"
 
 pull=0 adopt=0 dry=0 machine=
 while [ $# -gt 0 ]; do
@@ -100,6 +100,14 @@ for f in $files; do
   else
     echo "differs  ~/$f (kept; see: diff -ru ~/$f $src, or rerun with --adopt)"
   fi
+done
+
+# Remove our own links whose target was deleted from the repo.
+for l in "$HOME"/.[!.]* ; do
+  [ -L "$l" ] || continue
+  case "$(readlink "$l")" in "$repo"/*) ;; *) continue ;; esac
+  [ -e "$l" ] && continue
+  run rm "$l"; echo "removed  ~/${l##*/} (no longer in the repo)"
 done
 
 # Hook ~/.bashrc so non-login shells (su user, new tabs) load ~/.bashrc-custom.
