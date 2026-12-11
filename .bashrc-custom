@@ -121,8 +121,10 @@ fi
 # Enable programmable completion features.
 [ -f /etc/bash_completion ] && . /etc/bash_completion
 
-# Prompt: host date@time cwd
-PS1='\[\033[1;37m\]\h \[\033[0;34m\]\D{%F}@\[\033[1;32m\]\D{%T} \[\033[1;31m\]\w\[\033[0m\]\n\$ '
+# Prompt: user@host date@time cwd. The user is bold cyan, or bold red for root.
+if [ "$EUID" -eq 0 ]; then _ucol='1;31'; else _ucol='1;36'; fi
+PS1='\[\033['"$_ucol"'m\]\u\[\033[0;90m\]@\[\033[1;37m\]\h \[\033[0;34m\]\D{%F}@\[\033[1;32m\]\D{%T} \[\033[1;31m\]\w\[\033[0m\]\n\$ '
+unset _ucol
 PS2='> '
 PS4='+ '
 
